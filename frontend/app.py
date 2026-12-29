@@ -19,7 +19,7 @@ st.set_page_config(
 
 API_BASE = os.getenv(
     "ORTHO_API_URL",
-    "http://localhost:8000"
+    "https://ortho-ai-hxdo.onrender.com"
 ).rstrip("/")
 
 TIMEOUT = 60
