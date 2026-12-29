@@ -8,4 +8,5 @@ numpy
 pillow
 reportlab
 email-validator
-python-multipart
+python-multipartc
+opencv-python-headless
