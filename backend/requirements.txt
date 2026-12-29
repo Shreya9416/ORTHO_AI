@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+pymysql
+python-dotenv
+tensorflow
+numpy
+pillow
+reportlab
+email-validator
+python-multipart
