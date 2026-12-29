@@ -7,22 +7,23 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-# Load environment variables from project root
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-# Database credentials
 DB_USER = os.getenv("DB_USER")
 DB_PASSWORD = os.getenv("DB_PASSWORD")
-DB_HOST = os.getenv("DB_HOST", "localhost")
-DB_PORT = int(os.getenv("DB_PORT", "3306"))
+DB_HOST = os.getenv("DB_HOST")
+DB_PORT = int(os.getenv("DB_PORT", "4000"))
 DB_NAME = os.getenv("DB_NAME", "ortho_ai")
 
-# Validate credentials
-if not DB_USER or not DB_PASSWORD:
-    raise ValueError("Database username or password missing in .env")
+CA_PATH = BASE_DIR / "ca.pem"
 
-# Create a safe MySQL connection URL
+if not DB_USER or not DB_PASSWORD or not DB_HOST:
+    raise ValueError("TiDB database credentials are missing in .env")
+
+if not CA_PATH.exists():
+    raise FileNotFoundError("ca.pem not found in project root")
+
 DATABASE_URL = URL.create(
     drivername="mysql+pymysql",
     username=DB_USER,
@@ -32,31 +33,30 @@ DATABASE_URL = URL.create(
     database=DB_NAME
 )
 
-# Create engine
 engine = create_engine(
     DATABASE_URL,
     echo=False,
-    pool_pre_ping=True
+    pool_pre_ping=True,
+    connect_args={
+        "ssl": {"ca": str(CA_PATH)}
+    }
 )
 
-# Create database session
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,
     bind=engine
 )
 
-# Base class for database models
 Base = declarative_base()
 
 
-# Test database connection
 def test_connection():
     try:
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
 
-        print("MySQL connection successful!")
+        print("TiDB Cloud connection successful!")
         print(f"Connected to database: {DB_NAME}")
         return True
 
